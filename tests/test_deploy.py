@@ -41,6 +41,8 @@ class DeploymentTests(unittest.TestCase):
         (self.source / "registration.html").write_text('<title>Login</title><a href="index.html">Calculator</a>')
         (self.source / "rpp").mkdir()
         (self.source / "rpp/index.html").write_text("<title>RPP</title><a href=\"/\">Home</a><script>var KEY='rpp_calc_v1';</script>")
+        (self.source / "morse").mkdir()
+        (self.source / "morse/index.html").write_text('<title>Morse</title><a href="../">Home</a>')
         for name in builder.VENDOR_FILES:
             (self.source / name).write_text("vendor fixture")
         self.count = 0
@@ -95,7 +97,7 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing asset"):
             self.release()
 
-    def test_real_tar_with_rpp_directory_can_be_published(self):
+    def test_real_tar_with_tool_directories_can_be_published(self):
         release_id, output = self.release("dev")
         buffer = io.BytesIO()
         with tarfile.open(fileobj=buffer, mode="w") as bundle:
@@ -103,6 +105,7 @@ class DeploymentTests(unittest.TestCase):
         buffer.seek(0)
         receiver.receive(self.server, "dev", "deploy " + release_id, buffer)
         self.assertTrue((self.server / "dev/current/rpp/index.html").is_file())
+        self.assertTrue((self.server / "dev/current/morse/index.html").is_file())
 
     def test_source_layout_selects_unified_calculator(self):
         (self.source / "cloud.html").write_text('<title>Unified</title><a href="cloud.html">Home</a>')
@@ -215,7 +218,7 @@ class DeploymentTests(unittest.TestCase):
             os.umask(previous)
         home = self.server / "production"
         release = home / "releases" / release_id
-        for directory in (home, home / "releases", release, release / "vendor", release / "rpp"):
+        for directory in (home, home / "releases", release, release / "vendor", release / "rpp", release / "morse"):
             self.assertEqual(directory.stat().st_mode & 0o777, 0o755)
         for path in release.rglob("*"):
             if path.is_file():
