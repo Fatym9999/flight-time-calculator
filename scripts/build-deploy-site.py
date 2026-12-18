@@ -10,7 +10,7 @@ APP_FILES = (
     "guest-store.js", "cloud.js", "account.js",
 )
 VENDOR_FILES = ("supabase-2.117.3.js", "supabase-LICENSE")
-PUBLIC_FILES = frozenset(("index.html", "local.html", "registration.html", "rpp/index.html", *APP_FILES,
+PUBLIC_FILES = frozenset(("index.html", "local.html", "registration.html", "rpp/index.html", "morse/index.html", *APP_FILES,
                           *("vendor/" + name for name in VENDOR_FILES)))
 
 
@@ -27,6 +27,7 @@ def build(source, output, environment, revision, release_id):
         "local.html": "index.html" if source_layout else "local.html",
         "registration.html": "registration.html",
         "rpp/index.html": "rpp/index.html",
+        "morse/index.html": "morse/index.html",
     }
     texts = {name: (source / original).read_text() for name, original in pages.items()}
     for name in APP_FILES:

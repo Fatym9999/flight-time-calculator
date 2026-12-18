@@ -13,7 +13,7 @@ import tempfile
 import uuid
 
 PUBLIC_FILES = frozenset((
-    "index.html", "local.html", "registration.html", "rpp/index.html", "auth-config.js", "auth-client.js",
+    "index.html", "local.html", "registration.html", "rpp/index.html", "morse/index.html", "auth-config.js", "auth-client.js",
     "registration.js", "cloud-store.js", "guest-store.js", "cloud.js", "account.js",
     "vendor/supabase-2.117.3.js", "vendor/supabase-LICENSE",
 ))
@@ -57,7 +57,7 @@ def unpack(stream, stage, environment, release_id):
                 name = str(path)
                 if path.is_absolute() or ".." in path.parts:
                     raise ValueError("Unsafe archive path")
-                if member.isdir() and name in (".", "vendor", "rpp"):
+                if member.isdir() and name in (".", "vendor", "rpp", "morse"):
                     continue
                 if not member.isfile() or name not in PUBLIC_FILES | {"release.json"} or name in seen:
                     raise ValueError(f"Unexpected archive member: {name}")
